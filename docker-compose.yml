@@ -21,6 +21,8 @@ services:
       - data-accessor-neo4j-web
       - toposoid-common-image-recognition-web
       - data-accessor-image-weaviate-web
+    volumes:
+      - keyshare:/tmp/share    
 
   redis:
     #restart: always

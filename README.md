@@ -26,12 +26,12 @@ The first startup takes a long time until docker pull finishes.
 # Please refer to the following for information on registering data to try deduction.
 # ref. https://github.com/toposoid/toposoid-knowledge-register-web
 #for example
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-whole-sentence-image-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-whole-sentence-image-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-whole-sentence-image-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-whole-sentence-image-match-web && ./get_test_token.sh") && IMAGE_JSON=$(curl -X POST http://localhost:9024/upload   -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser","username":"guest","roleId":0,"csrfToken":"'$TOKEN'"}' -F "featureType=1"   -F "url=http://images.cocodataset.org/val2017/000000039769.jpg") && URL=$(echo "$IMAGE_JSON" | grep -o '"url": *"[^"]*"' | sed 's/"url": *"\([^"]*\)"/\1/') && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "premiseList": [],
     "premiseLogicRelation": [],
     "claimList": [
         {
-            "sentence": "猫が２匹います。",
+            "sentence": "猫が２匹寝てます。",
             "lang": "ja_JP",
             "extentInfoJson": "{}",
             "isNegativeSentence": false,
@@ -39,11 +39,13 @@ TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /
                 "id": "",
                 "imageReference": {
                     "reference": {
-                        "url": "",
+                        "url": "'$URL'",
                         "surface": "",
                         "surfaceIndex": -1,
                         "isWholeSentence": true,
-                        "originalUrlOrReference": "http://images.cocodataset.org/val2017/000000039769.jpg"},
+                        "originalUrlOrReference": "http://images.cocodataset.org/val2017/000000039769.jpg",
+                        "metaInformations": []
+                      },
                     "x": 0,
                     "y": 0,
                     "width": 0,
@@ -73,13 +75,14 @@ TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /
 # Preparation for Deduction
 cat <<'EOT' > template.sh
 TARGET_JSON=$(cat <<EOF
- { "analyzedSentenceObjects": [
+{
+  "analyzedSentenceObjects": [
     {
       "nodeMap": {
-        "4adf4814-455e-426c-a51a-92421559bc73-2": {
+        "5836cc90-c2d2-4bed-a442-712cb43d51bc-2": {
           "localContext": {
             "domains": {
-              "": ""
+              "寝る": "家庭・暮らし"
             },
             "categories": {
               "": ""
@@ -94,19 +97,19 @@ TARGET_JSON=$(cat <<EOF
           },
           "predicateArgumentStructure": {
             "caseGroupType": 0,
-            "surface": "います。",
+            "surface": "寝てます。",
             "casePhrase": "",
             "casePhraseId": "",
             "modalityType": "-",
             "dependType": "D",
-            "surfaceYomi": "います。",
-            "normalizedNameYomi": "いる?居る",
+            "surfaceYomi": "ねてます。",
+            "normalizedNameYomi": "ねる",
             "parentId": -1,
             "isDenialWord": false,
-            "normalizedName": "射る",
+            "normalizedName": "寝る",
             "currentId": 2,
             "morphemes": [
-              "動詞,*,母音動詞,基本連用形",
+              "動詞,*,母音動詞,タ系連用テ形",
               "接尾辞,動詞性接尾辞,動詞性接尾辞ます型,基本形",
               "特殊,句点,*,*"
             ],
@@ -116,11 +119,11 @@ TARGET_JSON=$(cat <<EOF
             "isConditionalConnection": false,
             "caseType": "文末"
           },
-          "propositionId": "00844155-4f2c-40ae-8935-3c45ea2ad260",
-          "nodeId": "4adf4814-455e-426c-a51a-92421559bc73-2",
-          "sentenceId": "4adf4814-455e-426c-a51a-92421559bc73"
+          "propositionId": "235f6b55-63ea-4d20-9bf7-d047e4c6d285",
+          "nodeId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-2",
+          "sentenceId": "5836cc90-c2d2-4bed-a442-712cb43d51bc"
         },
-        "4adf4814-455e-426c-a51a-92421559bc73-1": {
+        "5836cc90-c2d2-4bed-a442-712cb43d51bc-1": {
           "localContext": {
             "domains": {
               "": ""
@@ -164,11 +167,11 @@ TARGET_JSON=$(cat <<EOF
             "isConditionalConnection": false,
             "caseType": "無格"
           },
-          "propositionId": "00844155-4f2c-40ae-8935-3c45ea2ad260",
-          "nodeId": "4adf4814-455e-426c-a51a-92421559bc73-1",
-          "sentenceId": "4adf4814-455e-426c-a51a-92421559bc73"
+          "propositionId": "235f6b55-63ea-4d20-9bf7-d047e4c6d285",
+          "nodeId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-1",
+          "sentenceId": "5836cc90-c2d2-4bed-a442-712cb43d51bc"
         },
-        "4adf4814-455e-426c-a51a-92421559bc73-0": {
+        "5836cc90-c2d2-4bed-a442-712cb43d51bc-0": {
           "localContext": {
             "domains": {
               "ペット": "家庭・暮らし"
@@ -207,9 +210,9 @@ TARGET_JSON=$(cat <<EOF
             "isConditionalConnection": false,
             "caseType": "ガ格"
           },
-          "propositionId": "00844155-4f2c-40ae-8935-3c45ea2ad260",
-          "nodeId": "4adf4814-455e-426c-a51a-92421559bc73-0",
-          "sentenceId": "4adf4814-455e-426c-a51a-92421559bc73"
+          "propositionId": "235f6b55-63ea-4d20-9bf7-d047e4c6d285",
+          "nodeId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-0",
+          "sentenceId": "5836cc90-c2d2-4bed-a442-712cb43d51bc"
         }
       },
       "edgeList": [
@@ -217,8 +220,8 @@ TARGET_JSON=$(cat <<EOF
           "hasInclusion": false,
           "dependType": "D",
           "parallelType": "-",
-          "destinationId": "4adf4814-455e-426c-a51a-92421559bc73-2",
-          "sourceId": "4adf4814-455e-426c-a51a-92421559bc73-1",
+          "destinationId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-2",
+          "sourceId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-1",
           "logicType": "-",
           "caseStr": "無格"
         },
@@ -226,33 +229,33 @@ TARGET_JSON=$(cat <<EOF
           "hasInclusion": false,
           "dependType": "D",
           "parallelType": "-",
-          "destinationId": "4adf4814-455e-426c-a51a-92421559bc73-2",
-          "sourceId": "4adf4814-455e-426c-a51a-92421559bc73-0",
+          "destinationId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-2",
+          "sourceId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-0",
           "logicType": "-",
           "caseStr": "ガ格"
         }
       ],
       "knowledgeBaseSemiGlobalNode": {
-        "propositionId": "00844155-4f2c-40ae-8935-3c45ea2ad260",
+        "propositionId": "235f6b55-63ea-4d20-9bf7-d047e4c6d285",
         "localContextForFeature": {
           "lang": "ja_JP",
           "knowledgeFeatureReferences": [
-              {
-                "source": "http://images.cocodataset.org/val2017/000000039769.jpg",
-                "url": "$URL",
-                "featureInputType": 0,
-                "propositionId": "00844155-4f2c-40ae-8935-3c45ea2ad260",
-                "featureExtendedFields": {},
-                "sentenceId": "4adf4814-455e-426c-a51a-92421559bc73",
-                "featureId": "$FEATURE_ID",
-                "featureType": 1
-              }
-            ]
+            {
+              "source": "http://images.cocodataset.org/val2017/000000039769.jpg",
+              "url": "$URL",
+              "featureInputType": 0,
+              "propositionId": "235f6b55-63ea-4d20-9bf7-d047e4c6d285",
+              "featureExtendedFields": {},
+              "sentenceId": "5836cc90-c2d2-4bed-a442-712cb43d51bc",
+              "featureId": "$FEATURE_ID",
+              "featureType": 1
+            }
+          ]
         },
         "sentenceType": 1,
-        "documentId": "4adf4814-455e-426c-a51a-92421559bc73",
-        "sentenceId": "4adf4814-455e-426c-a51a-92421559bc73",
-        "sentence": "ペットが２匹います。"
+        "documentId": "5836cc90-c2d2-4bed-a442-712cb43d51bc",
+        "sentenceId": "5836cc90-c2d2-4bed-a442-712cb43d51bc",
+        "sentence": "ペットが２匹寝てます。"
       },
       "deductionResult": {
         "authenticityType": 0,
@@ -280,6 +283,170 @@ TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /
 
 ## Output
 ```json
+[
+  {
+    "propositionId": "235f6b55-63ea-4d20-9bf7-d047e4c6d285",
+    "sentenceId": "5836cc90-c2d2-4bed-a442-712cb43d51bc",
+    "coveredPropositionEdges": [
+      {
+        "sourceNode": {
+          "terminalSurface": "２匹",
+          "terminalId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-1",
+          "isConfirmed": true,
+          "terminalUrl": "",
+          "matchedKnowledgeNodes": [
+            {
+              "propositionId": "01a2b621-e665-72c6-8c69-d6d0ef93c965",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+                "featureType": 0,
+                "similarity": 0.8893436
+              },
+              "nodeType": 1,
+              "deductionUnit": "EmbeddingSentenceMatch",
+              "nodeId": "",
+              "sentenceId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+              "isDenialWord": false,
+              "caseNameOnEdge": ""
+            },
+            {
+              "propositionId": "01a2b621-e665-72c6-8c69-d6d0ef93c965",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "01a2b621-e668-7042-8994-0288e8f48909",
+                "featureType": 1,
+                "similarity": 1.0000002
+              },
+              "nodeType": 1,
+              "deductionUnit": "EmbeddingWholeSentenceImageMatch",
+              "nodeId": "",
+              "sentenceId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+              "isDenialWord": false,
+              "caseNameOnEdge": ""
+            }
+          ]
+        },
+        "destinationNode": {
+          "terminalSurface": "寝てます。",
+          "terminalId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-2",
+          "isConfirmed": true,
+          "terminalUrl": "",
+          "matchedKnowledgeNodes": [
+            {
+              "propositionId": "01a2b621-e665-72c6-8c69-d6d0ef93c965",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+                "featureType": 0,
+                "similarity": 0.8893436
+              },
+              "nodeType": 1,
+              "deductionUnit": "EmbeddingSentenceMatch",
+              "nodeId": "",
+              "sentenceId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+              "isDenialWord": false,
+              "caseNameOnEdge": ""
+            },
+            {
+              "propositionId": "01a2b621-e665-72c6-8c69-d6d0ef93c965",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "01a2b621-e668-7042-8994-0288e8f48909",
+                "featureType": 1,
+                "similarity": 1.0000002
+              },
+              "nodeType": 1,
+              "deductionUnit": "EmbeddingWholeSentenceImageMatch",
+              "nodeId": "",
+              "sentenceId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+              "isDenialWord": false,
+              "caseNameOnEdge": ""
+            }
+          ]
+        }
+      },
+      {
+        "sourceNode": {
+          "terminalSurface": "ペットが",
+          "terminalId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-0",
+          "isConfirmed": true,
+          "terminalUrl": "",
+          "matchedKnowledgeNodes": [
+            {
+              "propositionId": "01a2b621-e665-72c6-8c69-d6d0ef93c965",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+                "featureType": 0,
+                "similarity": 0.8893436
+              },
+              "nodeType": 1,
+              "deductionUnit": "EmbeddingSentenceMatch",
+              "nodeId": "",
+              "sentenceId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+              "isDenialWord": false,
+              "caseNameOnEdge": ""
+            },
+            {
+              "propositionId": "01a2b621-e665-72c6-8c69-d6d0ef93c965",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "01a2b621-e668-7042-8994-0288e8f48909",
+                "featureType": 1,
+                "similarity": 1.0000002
+              },
+              "nodeType": 1,
+              "deductionUnit": "EmbeddingWholeSentenceImageMatch",
+              "nodeId": "",
+              "sentenceId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+              "isDenialWord": false,
+              "caseNameOnEdge": ""
+            }
+          ]
+        },
+        "destinationNode": {
+          "terminalSurface": "寝てます。",
+          "terminalId": "5836cc90-c2d2-4bed-a442-712cb43d51bc-2",
+          "isConfirmed": true,
+          "terminalUrl": "",
+          "matchedKnowledgeNodes": [
+            {
+              "propositionId": "01a2b621-e665-72c6-8c69-d6d0ef93c965",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+                "featureType": 0,
+                "similarity": 0.8893436
+              },
+              "nodeType": 1,
+              "deductionUnit": "EmbeddingSentenceMatch",
+              "nodeId": "",
+              "sentenceId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+              "isDenialWord": false,
+              "caseNameOnEdge": ""
+            },
+            {
+              "propositionId": "01a2b621-e665-72c6-8c69-d6d0ef93c965",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "01a2b621-e668-7042-8994-0288e8f48909",
+                "featureType": 1,
+                "similarity": 1.0000002
+              },
+              "nodeType": 1,
+              "deductionUnit": "EmbeddingWholeSentenceImageMatch",
+              "nodeId": "",
+              "sentenceId": "01a2b621-e666-7466-9f8b-797ce9ad883a",
+              "isDenialWord": false,
+              "caseNameOnEdge": ""
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
 ```
 
 ## For details on Input Json
