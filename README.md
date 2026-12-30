@@ -22,6 +22,8 @@ docker compose up
 ```
 The first startup takes a long time until docker pull finishes.
 ## Usage
+- Execute the following on the Docker host.
+- **The following examples use the jq command, so please install it if you would like to try them out.**
 ```bash
 # Please refer to the following for information on registering data to try deduction.
 # ref. https://github.com/toposoid/toposoid-knowledge-register-web
